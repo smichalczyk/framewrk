@@ -1,5 +1,32 @@
 # Changelog
 
+## 1.3.11
+
+This release includes all server updates since 1.3.4. Upgrading keeps your existing frame settings and photos. Back up the Framewrk database before upgrading.
+
+### Frame setup and photo sizing
+
+- Pick your Aura model in **Frames → Edit**. Framewrk sizes new PhotoPrism, Immich and mobile uploads for the display, preserves the photo’s proportions and leaves cropping to Aura. The list includes historical models and the Parker and Carver Stone Collection.
+- Changing the model or manual size affects future uploads only. To replace existing library photos, open the frame menu and choose **Re-optimize existing photos**. Review the count and confirm. Older uploads with unknown sizes are included. Direct mobile sends stay untouched.
+- Framewrk waits for Aura to confirm each replacement before removing the old copy. Replacing photos can reset positioning, comments or reactions and can affect copies shared outside Framewrk. You can cancel from the dashboard and resume from the frame menu. Completed replacements are skipped.
+
+### Sync and recovery
+
+- Each frame gets its own batch limit. While scheduled syncing is enabled, unfinished frames continue automatically after a short pause. Frames share matching downloads and resized copies. Run history now records per-frame counts.
+- Framewrk spaces Aura API requests at least one second apart and avoids a duplicate selection request. Large uploads may take longer. If Aura returns HTTP 429, the console shows when requests can resume. Framewrk honors Aura’s retry time or backs off for 15, 30 and then 60 minutes.
+- Scheduled library syncs and direct sends retry automatically after a cooldown. Nixplay can keep syncing during the pause. If a manual re-optimization hits the limit, resume it from the frame menu after the cooldown.
+
+### Names, gifts and account changes
+
+- Set a display name for an Aura or Nixplay frame in Framewrk. The web console, iOS app and share extension use it without renaming the frame or album at the provider. Clear it to follow the provider’s name again.
+- Unclaimed Aura gifts show the recipient’s name when available. Slideshow gifts have a separate label.
+- A successful account check or sync suspends missing Aura frames. Their settings and history return if the same frame ID reappears. You can also forget a missing frame locally without deleting photos from Aura.
+- Fixed the mobile Safari keyboard closing during frame edits, refreshed the console and installation icons, and updated the About screen.
+
+### Companion app
+
+The separately distributed iOS beta also received an updated icon and a Send button that stays visible as you scroll. It aligns with the destination list on wider screens and centers on compact screens. Updating the server does not install a new iOS build.
+
 ## 1.3.4
 
 - Speed up Aura uploads by removing unnecessary queue waits and fixed pauses. A repeat test of 15 photos across 69 frame deliveries completed in 59 seconds, down from 8 minutes 27 seconds; results depend on your library and connection.

@@ -83,7 +83,7 @@ Then, in the console:
    connection*. For Immich, create an API key with asset read/download and
    album read access. Add your Aura and/or Nixplay account the same way.
 2. **Frames** — press *Add*. Framewrk lists the frames actually on your
-   account; pick one, choose an image size that matches its screen, and choose
+   account. Select an Aura model or a manual image size, then choose
    whether it should get landscape photos, portrait, or anything. Each frame can
    also draw from its own slice of the library instead of the household rule.
 3. **The wall** — press *Sync now*, or wait for the schedule.
@@ -167,11 +167,27 @@ want to see again — someone else's frame, or one in a room you do not sync.
 page load, because logging in again can invalidate the token a running sync is
 using.
 
-### Names come from Aura and Nixplay
+### Display names and gifts
 
-You cannot rename a frame in Framewrk. Renaming it in the Aura or Nixplay app is
-picked up on the next sync. A name typed here would be a name the vendor has
-never heard of, and the next run would overwrite it anyway.
+Open **Frames → Edit** to give a frame a display name in Framewrk, including
+the iOS app and share extension. Clear it to use the Aura or Nixplay name again.
+Unclaimed Aura gifts show the recipient when available. Slideshow gifts are labeled
+separately. **Check accounts** suspends missing Aura frames until the same ID
+returns. Forgetting a missing frame deletes its local settings and history.
+
+### Aura photo sizing
+
+Choose a model for automatic sizing or keep a manual size. For example, select
+**Parker (incl. Stone Collection)** for the 1280 × 960 Parker. Framewrk preserves
+proportions and leaves cropping to Aura. Saving affects future uploads only.
+
+To replace existing library photos, choose **Re-optimize existing photos** in
+the frame menu. Review the count before confirming. Framewrk fetches the source
+again and waits for Aura to confirm each replacement before removing the old copy.
+Older uploads with unknown sizes are included. Direct mobile sends are skipped.
+Replacing a photo can reset positioning, comments or reactions and can affect
+copies shared outside Framewrk. Cancel from the dashboard. To resume after a
+cancellation or rate limit, use the same menu. Completed replacements are skipped.
 
 ### Removing a frame
 
@@ -276,9 +292,11 @@ is safe — Framewrk just adopts the new name.
 
 ## Notes
 
-- Uploads are deliberately paced (a short pause per photo) so a large first sync
-  does not overwhelm the photo source. Set a batch size under **Source** to spread it
-  further.
+- Set **Photos per frame per batch** under **Source**. Zero means unlimited.
+  While syncing is enabled, unfinished frames continue after a short pause.
+- Aura API requests start at least one second apart. If Aura rate-limits the
+  account, the console shows the retry time. Library syncs and direct sends
+  retry automatically and Nixplay can keep syncing.
 - Service passwords are stored in the database in plain text, and the file is
   restricted to its owner. Encrypting them would not help: the container has to
   be able to read them to log in, so the key would sit next to the ciphertext.
