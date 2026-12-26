@@ -95,7 +95,8 @@ Then, in the console:
    Immich 3.1 or newer is required. Its optional star ratings drive the shared
    **Quality** rule: `0` disables rating filtering, while `1` through `5` select
    that rating and above. Enable ratings in **User Settings → Features → Rating**
-   before assigning stars.
+   before assigning stars. Framewrk converts HEIC and HEIF photos from Immich
+   to JPEG for delivery and skips videos in mixed albums.
 2. **Collections**. Create a Collection and add one or more Sets to it.
 3. **Frames**. Open **Accounts** to connect Aura or Nixplay. Return to Frames and add a destination, select its model or image size and shape, then choose its Collections.
 4. **The Wall**. Press *Sync now* or wait for the schedule.

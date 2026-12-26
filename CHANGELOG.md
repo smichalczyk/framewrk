@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.0.1
+
+- Fixed HEIC and HEIF photo conversion from Immich to Aura and Nixplay. Framewrk now loads the decoder at startup, so you can sync these photos without configuring Apple Photos or customizing the Docker image.
+- Framewrk skips videos in Immich albums and searches before downloading them. MP4 and MOV files no longer generate conversion warnings or count as failed photo deliveries.
+
+Thank you to [@jraadd](https://github.com/smichalczyk/framewrk/issues/1) for reporting the HEIC and video failures on Aura, [@Tr4ansp0rter](https://github.com/smichalczyk/framewrk/discussions/3) for tracking down the decoder fix on Nixplay, and [@pepbill](https://github.com/smichalczyk/framewrk/discussions/3#discussioncomment-20017909) for testing the workaround and connecting the two reports. I’m thrilled you’re using Framewrk, and I really appreciate the time you took to help fix it.
+
 ## 2.0.0
 
 ### How my brother got out of making one album
