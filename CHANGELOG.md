@@ -1,5 +1,35 @@
 # Changelog
 
+## 2.0.0
+
+### How my brother got out of making one album
+
+For Christmas, I planned to give several family members Aura frames. My brother uses Framewrk too, so we’d each point our own Framewrk server at the same gifts. Our relatives would get a steady stream of fresh photos from both households.
+
+Two things happened. First, I got tired of answering “Which photos go on this frame?” for every single frame. I wanted to pick the family photos once, send them to everyone on the Christmas list and still make an exception for one living room. That’s where Collections and Sets came from.
+
+Then, at the eleventh hour, my brother objected to the work involved in making a family-friendly album in PhotoPrism. I remembered he already had exactly the right photos in an Apple Photos Shared Album.
+
+So I did the sensible thing. To save my brother the trouble of making one album, I wrote an Apple Photos integration.
+
+Et voilà, Framewrk 2.0.
+
+### What changed since 1.3.11
+
+- **Collections and Sets** let you decide what to share once. A Set selects photos from one source. A Collection groups Sets for an audience. Put a PhotoPrism wedding search and an Apple Shared Album in “Family”, then assign it to six frames. Add a separate “Our favorites” Collection just to the kitchen. Edit “Family” once and all six pick up the change. Each frame gets a matching source photo once, even when several Sets or Collections include it.
+- **More control over selection.** Preview matches, duplicate a Set or Collection and combine filters such as people, places, dates, tags and ratings where supported. Choose whether any or all selected people must appear. Limit incoming photos separately from how long you keep deliveries. Override limits per frame. Frames can also follow all current and future Collections.
+- **Apple Photos.** Connect an Apple Account on your server or use a Shared Album’s permanent public link. Anyone with that link can view the album. Set a date window and photo count per album. Framewrk handles large albums in pages and reuses verified album indexes. If sign-in expires, The Wall prompts you to reconnect. Existing Apple deliveries stay protected while other sources continue.
+- **Photos shows what went where.** Browse each current library photo once, see the matching Collections and Sets on each frame, or search delivery history. Missing thumbnails fill in after upgrade with progress by source. Previews default to 90 days after the last removal. Change that in Settings without losing delivery history.
+- **Frame setup and sizing.** Manage Aura and Nixplay under Frames → Accounts. Choose Fit to preserve the whole image or Fill to center-crop to the screen. The choice applies to new deliveries. Aura re-optimization can replace existing PhotoPrism and Immich deliveries. It skips Apple Photos and direct sends.
+- **Sync and cleanup.** Framewrk checks for unmatched or expired deliveries before uploading or re-optimizing. Direct sends stay independent. With sync enabled, changing the selection mid-run schedules another pass using the new settings. New installations default to unlimited photos per batch.
+- **Aura performance and progress.** Framewrk batches transfers, reuses identical uploads across compatible frames and adjusts its pace as Aura responds. It checks delivery identities before removal and flags older records it cannot safely remove. The Wall uses friendly frame names and reports confirmed deliveries separately from upload work.
+
+### Upgrading from 1.x
+
+Back up your private data directory before updating. Framewrk also creates and verifies a database backup before converting the old rules. Frames that shared the global selection share a default Collection. Frame-specific selections get their own Collections. Frames without an eligible source wait for an assignment. Existing delivery records carry over.
+
+Open **The Wall** to review the wizard’s assignments. Choose **Preview changes** and check additions and removals for each frame, especially gifts. If a count looks wrong, edit the Collection or frame and preview again. Library sync waits for confirmation, even after a restart. A paused schedule stays paused. Fresh installations skip this review.
+
 ## 1.3.11
 
 This release includes all server updates since 1.3.4. Upgrading keeps your existing frame settings and photos. Back up the Framewrk database before upgrading.

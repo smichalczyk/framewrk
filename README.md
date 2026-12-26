@@ -5,7 +5,7 @@
 <h1 align="center">Framewrk</h1>
 
 <p align="center">
-  Keeps your digital photo frames filled from your own PhotoPrism and/or Immich library.<br>
+  Keeps your digital photo frames filled from Apple Photos, PhotoPrism and Immich.<br>
   <a href="https://hangframewrk.io/">Website</a> ·
   <a href="https://hangframewrk.io/install.html">Install guides</a> ·
   <a href="https://github.com/smichalczyk/framewrk/discussions">Discussions</a>
@@ -13,15 +13,26 @@
 
 ---
 
-Framewrk watches PhotoPrism and Immich, picks the photos that match your rules,
-and pushes them to Aura and Nixplay frames at the right size and shape for each one. It
-remembers what it has already sent, so nothing is uploaded twice, and it takes
-photos back off a frame when they no longer qualify.
+Framewrk checks your selected libraries, picks the photos that match your rules, and pushes
+them to Aura and Nixplay frames at the right size and shape for each one. It
+removes previously synced photos that no longer match a frame’s Collections. Direct sends stay.
 
-It runs as one small container with a web console for setup, monitoring and
-logs. Free to use.
+It runs as one small container with a web console for setup, monitoring and logs.
 
 ---
+
+## What’s new in 2.0
+
+Build a **Collection** for everyone who should get the same photos. Each **Set**
+in it selects photos from one source. For example, combine a PhotoPrism search
+for family weddings with an Apple Photos Shared Album. Assign that Collection to
+all the Christmas gifts. Add a second Collection just to the kitchen frame.
+Changing the wedding search updates every gift on the next sync.
+
+Upgrading from 1.x? Back up your data directory. Open **The Wall** after the
+update to review converted Collections and preview removals before resuming sync.
+
+[How my brother got out of making one album and what changed since 1.3.11](CHANGELOG.md#200)
 
 ## Send directly from iPhone or iPad
 
@@ -79,23 +90,137 @@ either way the first sign-in requires a change.
 
 Then, in the console:
 
-1. **Source** — connect PhotoPrism, Immich, or both, then press *Test
-   connection*. For Immich, create an API key with asset read/download and
-   album read access. Add your Aura and/or Nixplay account the same way.
-2. **Frames** — press *Add*. Framewrk lists the frames actually on your
-   account. Select an Aura model or a manual image size, then choose
-   whether it should get landscape photos, portrait, or anything. Each frame can
-   also draw from its own slice of the library instead of the household rule.
-3. **The wall** — press *Sync now*, or wait for the schedule.
+1. **Sources** — connect PhotoPrism or Immich and press *Test connection*, or add Apple Photos as described below.
+   For Immich, create an API key with asset read/download and album read access.
+   Immich 3.1 or newer is required. Its optional star ratings drive the shared
+   **Quality** rule: `0` disables rating filtering, while `1` through `5` select
+   that rating and above. Enable ratings in **User Settings → Features → Rating**
+   before assigning stars.
+2. **Collections**. Create a Collection and add one or more Sets to it.
+3. **Frames**. Open **Accounts** to connect Aura or Nixplay. Return to Frames and add a destination, select its model or image size and shape, then choose its Collections.
+4. **The Wall**. Press *Sync now* or wait for the schedule.
 
-### Photo sources
+### Collections
 
-Use PhotoPrism, Immich, or both. Immich **3.1 or newer** is required; create
-an API key with asset read/download and album read access.
+To copy a Collection, open its **⋮** menu and choose **Duplicate**. Rename
+the copy or adjust its Sets, then choose **Save collection**. Explicit frame
+assignments stay with the original. Frames following **All collections**
+automatically include the saved copy.
 
-The shared **Quality** setting uses Immich's optional star rating. `0` disables
-the rating filter; `1` through `5` select that rating and above. Enable ratings
-in Immich at **User Settings → Features → Rating** before assigning stars.
+Choose **New collection**, give it a name, then **Add Set** under a provider.
+For example, combine PhotoPrism family photos taken in Portugal, an Immich
+album tagged Boat and an Apple Shared Album. Duplicate a Set to vary one
+filter independently using its actions menu. Use **Add filter** to narrow
+a Set by people, places or other metadata. Expand **Delivery limits** or Apple's
+**Delivery limits per album** to cap incoming photos. **Photo retention** governs older
+deliveries. Choose **Add Set** or **Apply** to update your draft, then **Save
+collection** to publish those changes to subscribed frames at the next sync.
+
+**Preview matches** shows the count and up to four
+samples before frame overrides and shape filters. Large searches can take time.
+
+- Within a Set, all filters must match. Any selected album or tag can qualify.
+  Choose whether a photo needs any or all selected people. Name people in
+  the library first. Give Immich's key permission to read people and tags.
+- PhotoPrism searches titles and captions, labels, people, folders, moments,
+  months and places. Use a two-letter country code such as PT. Immich searches
+  descriptions, tags, people, absolute folder paths and places. Text searches
+  use metadata. A boat without a matching description may still have a Boat label.
+- Dates include both endpoints in the server's timezone. Apple exposes
+  available libraries, albums and dates. All processing runs on the server.
+- Set limits apply independently. Apple intake limits apply to each album.
+  Each Set can specify retention days and a number of photos to keep.
+
+In **Frames**, select one or more Collections. **All collections** also
+subscribes this frame to every future Collection. Anyone creating a Collection
+should check which frames will receive it. A matching photo is delivered once
+per destination by source ID, even if several Sets match. Copies in different
+libraries can have different IDs. Direct sends remain independent.
+
+Expand **Limits and retention overrides** to change an individual frame.
+Blank inherits each Set's limit. Zero disables that limit. A positive number
+replaces it across the combined selection. **Photos per batch** defaults to unlimited (0).
+Sync reads the libraries first, then cleans up unmatched and expired photos
+before uploading to any frame. A failed cleanup blocks uploads to that
+destination. Newly delivered photos can trigger a final retention check.
+
+If an edit changes a frame’s selection during sync, Framewrk stops using the
+old selection. The Wall marks the earlier run as superseded and keeps its
+completed counts. With syncing enabled, a new run reads the latest settings
+after a short delay. Pausing sync holds the new run until you resume.
+
+To delete a Collection, first change any explicit subscriptions.
+
+When upgrading from 1.x, Framewrk saves a verified SQLite backup beside the database
+before migration. Keep a separate backup of the data directory too. The database
+contains private account information. Open **The Wall** to view the backup filename,
+review the assigned Collections and **Preview changes**. Counts are estimates per
+frame across all batches. If a library is unavailable, reconnect it in Sources
+or adjust the Collection and preview again. Changes to assignments invalidate
+the preview. Library sync waits for confirmation across restarts. Confirmation
+resumes an enabled schedule and leaves a paused schedule paused.
+
+On upgrade, existing selections become Collections. Frames sharing the global
+selection share a default Collection. Frame-specific selections and direct
+Apple rules become named Collections. Frames without an eligible configured
+source are paused until assigned. Existing deliveries and history are preserved.
+
+### Apple Photos
+
+All syncing runs on the server. Under **Sources → Apple Photos**, choose either
+or both of these options.
+
+- **Connect Apple Photos** uses one Apple Account per server. Use HTTPS on a
+  trusted server. Allow iCloud web access and complete Apple's verification
+  prompt if requested. In a set, choose from the personal library, shared
+  library, Favorites and albums that Apple exposes to the account. Availability
+  varies. Apple may ask for a new sign-in or device approval.
+- **Add public album** accepts a permanent Public Website link from Shared
+  Albums in the form `https://www.icloud.com/sharedalbum/#…`. Anyone with
+  this link can view the album. Temporary sharing links are unsupported.
+
+In **Collections**, add a Set under **Apple Photos**. Each selected album has two optional input filters.
+**Days back** uses the date taken. **Photos per album** selects up to that
+many of the newest matching stills before the frame shape filter. For example,
+90 and 50 select the newest 50 photos taken in the last 90 days. Blank or
+0 disables either limit. Undated photos are skipped when filtering by date.
+The server saves Apple album names and selection IDs in the private session
+directory. Opening the picker after 15 minutes refreshes the list in the
+background. Choose **Refresh** to check sooner. The first load after connecting
+may take a minute. Disconnecting clears the list and sync metadata.
+
+For signed-in Shared Albums, Framewrk prepares the catalog up to 100 seconds
+before scheduled syncs. It can reuse discovery for five minutes. Each run checks
+the live item count. A change in count or album change tag triggers a full read.
+Same-count replacements may take until the next catalog refresh to appear.
+A verified album index lasts at most 24 hours. It contains opaque item IDs,
+dimensions, capture dates and page offsets. Download links are requested
+only when needed. Other Apple libraries and public links use live listings.
+
+Check **The Wall** for live retrieval progress or search **Logs** for
+`Apple Photos` to see page counts, selection totals and deliveries.
+The server checks complete listings and downloads still
+images for delivery, including HEIC.
+Explicit Aura reoptimization skips Apple photos.
+
+Apple access uses unofficial web interfaces and may break when Apple changes
+them. **Sources → Apple Photos** shows the last access check and Apple's
+trust date when available. The Wall warns seven days before this date. Apple
+may request verification sooner or renew trust. The date alone never stops sync.
+Choose **Reconnect** to sign in again.
+
+When private Apple access fails during discovery, the run shows as partial.
+PhotoPrism, Immich and public Shared Albums can still deliver photos. Framewrk
+preserves Apple photos and their matches during cleanup and retention. If a
+frame has a combined photo limit across private Apple and other sources, new
+deliveries to it wait until Framewrk can rank all its photos. A missing selected
+album or incomplete listing still stops cleanup. After reconnecting, use
+**Sync now** or wait for the next scheduled run.
+
+Protect the data volume and backups. Public links are
+stored in SQLite. Apple session files live in a private folder beside the
+database. Disconnect removes the local session. The server does not save the
+Apple password in its settings.
 
 ### Where you are running it
 
@@ -114,16 +239,18 @@ Images are published for `linux/amd64` and `linux/arm64`, on
 
 ### Updating
 
+Stop Framewrk and back up the entire private data directory before upgrading.
+Keep the previous image version handy. For a rollback, restore that backup with
+the matching image. An older server may be unable to read a newer database.
+
+After backing up, run the following in your Compose directory.
+
 ```bash
 docker compose pull && docker compose up -d
 ```
 
-Migrations run on boot. **Back up `sync.db` first** if you are crossing a
-version that mentions one — and use `sqlite3 sync.db ".backup out.db"` rather
-than `cp`, which silently misses anything still in the write-ahead log.
-
-The whole of Framewrk's state is that one file. Copy it and you have copied the
-installation.
+For a 1.x upgrade, [open the upgrade guide](https://hangframewrk.io/install.html#upgrading-from-1x) and visit **The Wall** and review the converted Collections before
+confirming library sync. If you restore only the database, reconnect Apple Photos.
 
 ---
 
@@ -131,15 +258,60 @@ installation.
 
 | Screen | What it is for |
 |---|---|
-| **The wall** | Every frame with the photo currently on it, a 30-day activity chart, and recent runs. Sync now and stop live here. |
-| **Frames** | One card per screen on your walls. Add, pause, configure and remove them across both services. |
-| **Source** | PhotoPrism and Immich connections, which photos qualify, how often to check, and your frame accounts. |
+| **The wall** | Every frame with its latest delivery, a 30-day activity chart, and recent runs. Sync now and stop live here. |
+| **Frames** | Connect Aura and Nixplay under **Accounts**. Add, pause, configure and remove them across both services. |
+| **Photos** | Browse current library photos, trace delivery history and filter by destination. |
+| **Collections** | Combine Sets from one or more libraries and preview matches. |
+| **Sources** | PhotoPrism, Immich and Apple Photos connections and Apple session health. |
 | **Logs** | Everything Framewrk has done, kept across restarts. Filter by level, search, follow live, download. |
-| **Settings** | Password, sign-in cookie and proxy behaviour, how long to keep logs, and which version you are running. |
+| **Settings** | Sync schedule and batch size, password, proxy, preview and log settings. |
+
+### Photos and delivery history
+
+Select a frame on **The Wall** or choose **View synced photos** in Frames.
+**Current** shows tracked library deliveries. A Nixplay destination is an
+album, which can play on several screens. Framewrk cannot verify what a
+vendor is displaying. Direct sends have their own history.
+
+**History** includes current and past deliveries. The upgrade imports existing
+records. Earlier removals cannot be recovered. When filtering by one frame, each thumbnail shows that destination,
+Collection and Set. Open the photo for all
+destinations, delivery times, matching Sets grouped by Collection and removal
+reasons. Each successful sync refreshes the matching Collections and Sets
+for each frame, even when nothing needs uploading. Existing photos keep their
+delivery times. History shows the last known matches for removed photos.
+Clearing tracking records ends tracking without confirming a vendor deletion.
+
+Framewrk stores one small JPEG per source photo in `photo-previews/` beside
+the database. Copies in different libraries have separate identities. Private
+previews are generated from upload data or fetched in the background while
+sync is idle. Unavailable previews leave the delivery record intact.
+While backfill is pending, Photos shows progress across all tracked destinations,
+including archived ones. Counts refresh every five seconds. The estimate uses
+recent successful previews and excludes pauses for sync. Failed previews retry
+automatically. The banner disappears when all previews are ready.
+Back up the directory with the database to preserve historical images.
+
+**Settings → Photo previews** controls how long previews remain available
+after the last tracked delivery ends. The default is 90 days. Zero expires
+them immediately. Background maintenance removes expired files. Delivery
+records and filenames remain searchable indefinitely.
 
 ### Nixplay works differently, and the console shows that
 
-For Aura, a frame is a frame: Framewrk uploads straight to it.
+For Aura, Framewrk groups up to 25 photos at a time during library sync.
+When several frames need the same photo in the same sync, Framewrk uploads
+one copy for each distinct JPEG it prepares. Fit, Fill and frame resolution
+still apply independently. Each frame has its own delivery record. Existing
+deliveries stay in place.
+
+Aura requests share one clock across syncs, direct sends and the console.
+Requests start one second apart. Every ten consecutive successful responses
+shorten that interval by 0.25 seconds, down to 0.5 seconds. A minute of
+inactivity resets the faster pace. Server errors and timeouts slow requests
+to two seconds apart. After a rate limit, Framewrk waits for Aura’s retry
+time (or 15, 30, then 60 minutes if unspecified), resumes at two seconds
+and keeps at least one second between requests for the next hour.
 
 Nixplay puts an **album** in between. You upload into an album, and an album is
 played by zero or more frames. Framewrk still shows you frames, and says which
@@ -148,7 +320,7 @@ album feeds each one:
 ```
 Hallway Frame
 1280px · Landscape only · 645 photos · synced 11 hours ago
-Photos land in  PhotoPrism Sync    also playing on Landing Frame
+Photos land in  PhotoPrism Sync    also playing on Kitchen Frame
 ```
 
 From there you can **Change** which album a frame's photos land in, and see
@@ -156,9 +328,8 @@ From there you can **Change** which album a frame's photos land in, and see
 because both screens exist. An album on no frame gets its own section, since
 nothing you sync into it will reach a screen.
 
-Nixplay's self-filling albums — Favourites, and the one fed by your frame's
-email address — are not listed. They are not places a library can be synced
-into.
+Nixplay's self-filling albums — Favourites, and the one fed by your frame's email
+address — are not listed. They are not places a library can be synced into.
 
 The Frames screen lists frames you have added, and nothing else. Everything on
 your accounts is offered under *Add*, where you can also **Hide** one you never
@@ -175,16 +346,29 @@ Unclaimed Aura gifts show the recipient when available. Slideshow gifts are labe
 separately. **Check accounts** suspends missing Aura frames until the same ID
 returns. Forgetting a missing frame deletes its local settings and history.
 
-### Aura photo sizing
+### Photo framing
 
-Choose a model for automatic sizing or keep a manual size. For example, select
-**Parker (incl. Stone Collection)** for the 1280 × 960 Parker. Framewrk preserves
-proportions and leaves cropping to Aura. Saving affects future uploads only.
+In **Frames**, choose **Fit** or **Fill** when adding or editing a frame.
+**Fit** is the default and keeps the existing sizing behavior. The frame can
+show bars or adjust the crop when the photo and screen have different shapes.
+**Fill** center-crops each new photo on the server to the screen dimensions
+without stretching it. It can cut off people near the edges. The original
+in your library stays unchanged.
+
+Choose the Aura model and, for a rotating model, the screen position. For a
+manual size or Nixplay album, confirm the screen width and height in pixels.
+One Nixplay album shares the same crop across all screens playing it.
+**Shape** filters which photos qualify before cropping. Saving affects new
+sync deliveries and new direct sends. Queued sends keep their original setting.
+
+### Re-optimizing Aura photos
 
 To replace existing library photos, choose **Re-optimize existing photos** in
-the frame menu. Review the count before confirming. Framewrk fetches the source
+the frame menu. Review the removal and replacement counts before confirming.
+Framewrk first removes tracked library photos outside the current selection.
+If a removal fails, replacements wait until cleanup succeeds. Framewrk fetches the source
 again and waits for Aura to confirm each replacement before removing the old copy.
-Older uploads with unknown sizes are included. Direct mobile sends are skipped.
+Older uploads with unknown sizes are included. Re-optimization supports PhotoPrism and Immich. Apple photos and direct mobile sends are skipped.
 Replacing a photo can reset positioning, comments or reactions and can affect
 copies shared outside Framewrk. Cancel from the dashboard. To resume after a
 cancellation or rate limit, use the same menu. Completed replacements are skipped.
@@ -201,26 +385,54 @@ You are asked what should happen to the photos already on it:
   album, which takes every photo in it on every frame playing it. Either way you
   type the name first.
 
-During normal syncs, both Aura and Nixplay remove tracked photos that no longer
-match a destination’s source or orientation rules. Nixplay removes only those
-photos from the destination album, leaving the album and other photos intact.
+### Photo retention
+
+Under **Frames**, add or edit one destination. **Retention days** measures time
+since delivery. **Photos to keep** keeps the most recent deliveries across all
+sources on this destination. A blank frame field follows each Set. Zero disables
+that limit.
+
+Sync checks every assigned Collection, including delivery limits and frame shape.
+A tracked library photo that no longer qualifies is removed from the frame and can
+return if it matches again. Batch size only controls upload pacing. Direct sends,
+untracked photos and ambiguous older Aura IDs are protected.
+
+If several frames share an Aura upload, Framewrk hides it from the slideshow
+on each frame that drops it. It may still appear in the Aura app as hidden.
+Framewrk deletes the asset when the last tracked frame drops it. Aura deletes
+assets account-wide, so sharing outside Framewrk can affect other frames.
+
+On a successful sync, either retention limit can remove older synced photos.
+Frame retention includes earlier deliveries. Set retention applies to
+deliveries matched to that rule during sync. A photo shared by several rules
+stays while any active contributor keeps it, subject to frame overrides. For Nixplay this affects the destination album
+and every screen playing it. Direct sends and unmanaged photos are excluded.
+Framewrk remembers confirmed retention removals so the next sync skips those photos.
+Increasing the limits does not restore them. Forgetting sync records also
+clears this history.
 
 ---
 
 ## Configuration
 
 Configuration lives in the database (`/data/sync.db`) and is edited in the
-console. These are the only settings read from the environment:
+console. The environment is read **once**, on the first start, and copied in —
+so an existing `.env` deployment keeps working with nothing to do. After that,
+editing those variables has no effect and Framewrk says so in the log at boot.
+
+To push `.env` values back into the database, start once with
+`FRAMEWRK_RESEED_FROM_ENV=1`, then remove it.
+
+These are always read from the environment:
 
 | Variable | Default | What it does |
 |---|---|---|
-| `PUID` / `PGID` | unset | Own the data folder as this user instead of root |
-| `TZ` | `UTC` | Otherwise every timestamp is UTC |
 | `DB_PATH` | `/data/sync.db` | Database location |
 | `FRAMEWRK_PORT` | `8770` | Console port |
 | `FRAMEWRK_BIND` | `0.0.0.0` | Interface to listen on. `127.0.0.1` if only a local tunnel should reach it |
 | `FRAMEWRK_ADMIN_PASSWORD` | — | Sets the first-run password instead of generating one |
 | `FRAMEWRK_TRUST_PROXY` | off | Believe `X-Forwarded-*`. Turn on **only** behind a reverse proxy |
+| `FRAMEWRK_WEB_DIST` | `/app/web/dist` | Built console location |
 
 ### Running behind a reverse proxy
 
@@ -240,7 +452,8 @@ That setting governs two layers at once, and both matter:
 
 `ProxyFix` is configured for **exactly one** proxy hop. One nginx in front is
 right. Add a second hop that appends to `X-Forwarded-For` — Cloudflare's proxy,
-for instance — and Framewrk would read the CDN as the client.
+for instance — and Framewrk would read the CDN as the client; that needs
+`x_for=2` in `app.py`.
 
 A worked example, with Nginx Proxy Manager:
 
@@ -275,37 +488,32 @@ the outside.
 ## How it works
 
 ```
-PhotoPrism / Immich ──▶ scheduler ──▶ worker ──▶ Aura / Nixplay
+PhotoPrism / Immich / Apple ──▶ scheduler ──▶ worker ──▶ Aura / Nixplay
                             │            │
                             └── SQLite ──┘   settings · frames · what was sent · runs · logs
 ```
 
 One process, a few threads: a scheduler that decides when to run, a single
 worker so two syncs can never overlap, a log writer that batches to SQLite, and
-the web server. State is one SQLite file in `/data`.
+the web server. The database and optional Apple session files live in `/data`.
 
 Photos are matched on their source-specific ID, and destinations are tracked by
 the vendor's own ID, so renaming a frame or an album in the Aura or Nixplay app
 is safe — Framewrk just adopts the new name.
 
----
-
 ## Notes
 
-- Set **Photos per frame per batch** under **Source**. Zero means unlimited.
+- Set **Photos per batch** under **Settings**. Zero means unlimited.
   While syncing is enabled, unfinished frames continue after a short pause.
-- Aura API requests start at least one second apart. If Aura rate-limits the
+- Framewrk adjusts Aura request spacing based on recent responses. If Aura rate-limits the
   account, the console shows the retry time. Library syncs and direct sends
   retry automatically and Nixplay can keep syncing.
 - Service passwords are stored in the database in plain text, and the file is
   restricted to its owner. Encrypting them would not help: the container has to
   be able to read them to log in, so the key would sit next to the ciphertext.
-  Keep `/data` as private as the rest of your application data.
-- The Aura and Nixplay integrations use those companies' private app APIs, which
-  they can change without warning.
-- Framewrk is not a backup. The copies on your frames are not a backup either.
-
----
+  Keep `/data` as private as the rest of your appdata.
+- The Aura and Nixplay integrations use private app APIs, which they can change
+  without warning.
 
 ## Support
 
@@ -323,7 +531,7 @@ source: no resale, no redistribution, no modified copies passed on. See
 This repository holds the documentation. The source is not public.
 
 Framewrk is not affiliated with, endorsed by, or connected to Aura, Nixplay,
-PhotoPrism or Immich.
+PhotoPrism, Immich or Apple.
 
 ## Proxmox LXC preview
 
@@ -337,4 +545,4 @@ bash -c "$(curl -fsSL https://raw.githubusercontent.com/smichalczyk/framewrk/mai
 
 See [installation, updates, rollback and the tester checklist](proxmox/README.md).
 Download the installer package and checksum from the
-[1.3.0 release](https://github.com/smichalczyk/framewrk/releases/tag/v1.3.0).
+[latest release](https://github.com/smichalczyk/framewrk/releases/latest).

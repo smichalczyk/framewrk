@@ -17,7 +17,7 @@ services:
       - TZ=Etc/UTC
 
     volumes:
-      # Everything Framewrk knows is one SQLite file in here.
+      # Back up the entire private folder, including Apple session files.
       - ./data:/data
 
     healthcheck:
