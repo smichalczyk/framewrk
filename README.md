@@ -5,7 +5,7 @@
 <h1 align="center">Framewrk</h1>
 
 <p align="center">
-  Keeps your digital photo frames filled from Apple Photos, PhotoPrism and Immich.<br>
+  Sync photos from Apple iCloud Photos, PhotoPrism and Immich to Aura and Nixplay frames.<br>
   <a href="https://hangframewrk.io/">Website</a> ·
   <a href="https://hangframewrk.io/install.html">Install guides</a> ·
   <a href="https://github.com/smichalczyk/framewrk/discussions">Discussions</a>
@@ -20,6 +20,15 @@ removes previously synced photos that no longer match a frame’s Collections. D
 It runs as one small container with a web console for setup, monitoring and logs.
 
 ---
+
+## What’s new in 2.1
+
+Save **People Groups** to reuse family and friends across Sets. Preview a Set
+to see why a photo qualified or was left out, then compare results after
+editing a filter. If a photo disappears from an Aura frame, review it in
+**Photos → Removed or hidden** before allowing it back.
+
+[Read the 2.1.0 release notes](CHANGELOG.md#210)
 
 ## What’s new in 2.0
 
@@ -39,7 +48,7 @@ update to review converted Collections and preview removals before resuming sync
 [Join the iPhone & iPad public beta on TestFlight](https://testflight.apple.com/join/HZ7kN8k9).
 Requires iOS/iPadOS 18+, your own Framewrk server over HTTPS, and an Aura or
 Nixplay account with a configured destination. Server 1.3.3 or later is recommended.
-PhotoPrism and Immich are optional for direct sends.
+Direct sends work without a connected photo library.
 
 Send feedback through TestFlight's **Send Beta Feedback** option. Include the app
 build (in Settings), server version, device, OS, and steps to reproduce. For
@@ -47,8 +56,7 @@ sharing issues, include the photo count and the results in Recent and Direct sen
 Review attachments for private photos or credentials before sending.
 [Setup and feedback guide](https://hangframewrk.io/install.html#send-directly-from-iphone-or-ipad).
 
-The Framewrk iOS beta can send photos without PhotoPrism or Immich. Connect
-Aura or Nixplay and configure a frame in the console, then connect the app to
+Connect Aura or Nixplay and configure a frame in the console, then connect the app to
 your HTTPS server address using your console password. The app stores a
 revocable device token in Keychain.
 
@@ -111,17 +119,35 @@ automatically include the saved copy.
 Choose **New collection**, give it a name, then **Add Set** under a provider.
 For example, combine PhotoPrism family photos taken in Portugal, an Immich
 album tagged Boat and an Apple Shared Album. Duplicate a Set to vary one
-filter independently using its actions menu. Use **Add filter** to narrow
+filter independently using its actions menu. Use **Add include filter** to narrow
 a Set by people, places or other metadata. Expand **Delivery limits** or Apple's
 **Delivery limits per album** to cap incoming photos. **Photo retention** governs older
 deliveries. Choose **Add Set** or **Apply** to update your draft, then **Save
 collection** to publish those changes to subscribed frames at the next sync.
 
-**Preview matches** shows the count and up to four
-samples before frame overrides and shape filters. Large searches can take time.
+**Preview matches** shows the count and up to eight samples before frame
+overrides, shape filters and retention. Select a count or **Explore results**
+to browse the photos. Open a photo to see which rules it passed, why it was
+left out and which facts the source could verify. **Edit filter** takes you
+back to your draft. Run the preview again to compare counts and browse
+**Added** and **Dropped**, even when the total stayed the same.
 
-- Within a Set, all filters must match. Any selected album or tag can qualify.
-  Choose whether a photo needs any or all selected people. Name people in
+If a photo is missing, choose **Check a specific photo**. Search by filename
+or paste a photo link from the connected PhotoPrism or Immich library.
+Filename searches start with the preview and photos known to Framewrk.
+You can request a slower library search. Apple Photos searches only the
+selected albums, and some shared photos have no filename. From **Photos**,
+open a photo and choose **Check against a Set** to check a saved Set.
+
+A source can omit a photo before Framewrk sees it. Choose **Run deeper check**
+to test individual conditions against the source. Large libraries and People
+Groups can take time. **Cancel check** stops further searches after the current
+request finishes. A preview never sends or removes photos. Results expire
+after 30 minutes of inactivity and can also be cleared by a server restart
+or heavy use. Save the Collection separately to keep edits.
+
+- Within a Set, all include filters must match. Any selected album or tag can qualify.
+  Choose Any, All or one person from each selected group. Name people in
   the library first. Give Immich's key permission to read people and tags.
 - PhotoPrism searches titles and captions, labels, people, folders, moments,
   months and places. Use a two-letter country code such as PT. Immich searches
@@ -131,6 +157,72 @@ samples before frame overrides and shape filters. Large searches can take time.
   available libraries, albums and dates. All processing runs on the server.
 - Set limits apply independently. Apple intake limits apply to each album.
   Each Set can specify retention days and a number of photos to keep.
+
+#### People Groups
+
+Open **Collections → People Groups → New People Group** to save a group such
+as Grandkids. Choose named people separately in PhotoPrism and Immich.
+Each Set uses only members in its library. The same name in two libraries
+doesn't link the people. Apple Photos doesn't expose named people here.
+
+Open **People** in a Set's include or exclude filters or in a source's
+Collection exclusions. Choose groups and individual people together. Expand
+a group's count to check its members. **Create People Group** saves a group
+immediately and selects it in the current draft.
+
+- **Any** matches someone from the combined list.
+- **All** requires everyone in the combined list. Each person counts once.
+- **At least one from each group** also requires every individual you chose
+  separately. A child in both Grandkids and Cousins can satisfy both groups.
+  Select Grandma individually to require her in the photo too.
+
+Choose up to 100 distinct people per library filter. People restrictions use
+the combined list. A people exclusion removes a photo only when its matching
+rule is satisfied. Preview the Set to check the results.
+
+Before changing a linked group's members, review which Collections and frames
+use it. Changes apply at the next sync. Duplicate a group for an independent
+selection. Remove all references before deleting it. If a person becomes
+unavailable, Framewrk preserves existing deliveries from the affected source.
+Edit the group to replace or remove the person, or restore library access.
+
+#### Exclude photos
+
+**Exclude filters** removes matches from one Set. For example, include a
+person in family photos and exclude the Screenshots tag. A second Set can
+still select a favorite screenshot. To exclude it from both Sets, add the
+tag under **Collection exclusions** in the Collection editor for that source.
+The Set editor shows inherited exclusions as a read-only summary and applies
+them to previews. Configure each library separately. Another Collection or a copy in another library may still qualify.
+Direct sends stay independent.
+
+- A match in any exclusion removes a photo before limits. Albums and tags
+  match any selection. Country, state and city describe one place. A date
+  exclusion includes both endpoints and omits photos with unknown dates.
+- With **People**, choose Any or All. To limit who appears in a PhotoPrism
+  or Immich Set, open the People include filter and choose **Who else can
+  appear?** With Alex and Sam selected, **Exactly one** accepts Alex alone or
+  Sam alone. **Any combination** also accepts them together. Use All and
+  **Only the selected group** to require both together. Framewrk checks
+  searchable named people each sync. Hidden, unnamed, misidentified or
+  unrecognized faces may still appear.
+- For PhotoPrism, select **Exclude photos with no detected faces** under
+  **Exclude filters** in a Set or under **Collection exclusions** for all
+  PhotoPrism Sets in that Collection. Unnamed faces count. Photos where
+  PhotoPrism missed every face are excluded, even if people are visible.
+- In PhotoPrism, enable **Reject extra detected faces** to reject photos
+  with more detected faces than matched selected people, including unnamed
+  faces. Immich search can omit unassigned faces, so this option is unavailable
+  there. Neither service can filter a face it failed to detect.
+- Apple Photos supports dates for public and authenticated albums. Album
+  exclusions require the same authenticated library for every comparison.
+- **Preview matches** counts each removal once. Open **Inspect excluded
+  matches** to see excluded samples and reasons. Save the Collection to
+  apply changes. The next successful sync removes deliveries that no longer
+  qualify through any assigned Collection before adding photos.
+- If an exclusion cannot be verified, The Wall identifies the affected source.
+  Its deliveries stay in place while other sources continue. A combined frame
+  limit can defer the whole frame until the next successful check.
 
 In **Frames**, select one or more Collections. **All collections** also
 subscribes this frame to every future Collection. Anyone creating a Collection
@@ -166,10 +258,35 @@ selection share a default Collection. Frame-specific selections and direct
 Apple rules become named Collections. Frames without an eligible configured
 source are paused until assigned. Existing deliveries and history are preserved.
 
+### Photos removed or hidden in Aura
+
+Open **Frames → Actions → Aura inventory** to check a frame or override the
+daily check in **Settings → Aura inventory**. Automatic checks are on by
+default and run while scheduled sync is enabled and idle. Direct sends are
+outside these checks.
+
+**Photos → Removed or hidden** shows library photos missing from each Aura
+frame. Aura does not distinguish removal from hiding or identify who acted.
+Framewrk waits an hour after upload and skips deliveries without reliable
+asset IDs. An incomplete or empty listing leaves tracking unchanged.
+
+The first complete check puts existing discrepancies up for review. After
+Framewrk has seen a photo on the frame, a disappearance pauses delivery
+immediately. A second complete check at least an hour later confirms the
+absence. If at least ten deliveries and more than 10% of tracked assets
+disappear together, they go to review instead.
+
+Select deliveries and choose **Keep off frame** or **Allow again**. Allowing
+a photo makes it eligible for the next sync if it still matches. Other frames
+keep their own selections. Disabling checks preserves existing holds.
+If the same Aura asset reappears, sync resumes tracking without uploading
+it again when selection and retention allow it. Otherwise it stays on the
+frame for review.
+
 ### Apple Photos
 
-All syncing runs on the server. Under **Sources → Apple Photos**, choose either
-or both of these options.
+Framewrk syncs iCloud Photos on the server. Under **Sources → Apple Photos**,
+choose either or both of these options.
 
 - **Connect Apple Photos** uses one Apple Account per server. Use HTTPS on a
   trusted server. Allow iCloud web access and complete Apple's verification
@@ -190,10 +307,12 @@ directory. Opening the picker after 15 minutes refreshes the list in the
 background. Choose **Refresh** to check sooner. The first load after connecting
 may take a minute. Disconnecting clears the list and sync metadata.
 
-For signed-in Shared Albums, Framewrk prepares the catalog up to 100 seconds
-before scheduled syncs. It can reuse discovery for five minutes. Each run checks
-the live item count. A change in count or album change tag triggers a full read.
-Same-count replacements may take until the next catalog refresh to appear.
+For signed-in Shared Albums, Framewrk checks live counts and refreshes change
+tags in the background. A changed count triggers an immediate refresh. A swap
+that leaves the count unchanged can appear on the next sync after the background
+check finishes. Apple album exclusions always wait for fresh tags. Missing or
+expired indexes and failed background checks also trigger a live check.
+Mixed libraries and explicit picker refreshes still use the full catalog.
 A verified album index lasts at most 24 hours. It contains opaque item IDs,
 dimensions, capture dates and page offsets. Download links are requested
 only when needed. Other Apple libraries and public links use live listings.
@@ -273,6 +392,11 @@ Select a frame on **The Wall** or choose **View synced photos** in Frames.
 **Current** shows tracked library deliveries. A Nixplay destination is an
 album, which can play on several screens. Framewrk cannot verify what a
 vendor is displaying. Direct sends have their own history.
+
+In **Photo details**, click the filename to open the original library in a
+new tab. Immich opens the asset viewer. PhotoPrism shows the exact photo by
+UID, even when multiple photos share a filename. Sign in to the library in
+your browser if prompted. Apple Photos filenames remain plain text.
 
 **History** includes current and past deliveries. The upgrade imports existing
 records. Earlier removals cannot be recovered. When filtering by one frame, each thumbnail shows that destination,

@@ -16,6 +16,9 @@ The installation guide now lives at [hangframewrk.io/install.html](https://hangf
 [Unraid installation](https://hangframewrk.io/install.html#unraid)
 ## TrueNAS SCALE
 [TrueNAS SCALE installation](https://hangframewrk.io/install.html#truenas-scale)
+## Apple iCloud Photos setup
+[Apple iCloud Photos setup](https://hangframewrk.io/install.html#apple-icloud-photos-setup)
+
 ## Immich setup
 [Immich setup](https://hangframewrk.io/install.html#immich-setup)
 ## Something went wrong

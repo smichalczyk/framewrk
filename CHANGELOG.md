@@ -1,5 +1,37 @@
 # Changelog
 
+## 2.1.0
+
+### Collections and People Groups
+
+- Edit Collections, Sets and People Groups on full pages. Use breadcrumbs to return to your draft.
+- Save named people from PhotoPrism and Immich as reusable People Groups. Combine groups with individuals, require someone from each group, and review which Collections and frames a change affects before saving.
+
+### Aura inventory
+
+- Check Aura frames daily or on demand. Review missing library deliveries in **Photos → Removed or hidden** and decide which frames may receive them again.
+
+### Photo selection
+
+- Exclude photos from one Set or every Set from a source in a Collection. Exclusions run before delivery limits. Existing selections keep their behavior by default.
+- In PhotoPrism and Immich, choose exactly one selected person or a group made up of selected people. PhotoPrism can also reject extra detected faces, including unnamed ones. Immich search may omit unnamed faces.
+- PhotoPrism can exclude photos with no detected faces. Unnamed faces count.
+- Browse Set previews by outcome and open a photo to see which filters, exclusions and limits affected it. Compare added and dropped photos after editing a draft.
+- Check a photo against a saved Set from Photos, or search by filename or PhotoPrism or Immich link in the preview. Run a deeper check when a source search leaves a photo out.
+- If a source cannot verify a rule, Framewrk preserves its deliveries and reports a partial sync on The Wall.
+
+### Library and sync improvements
+
+- Click a filename in Photo details to open the exact photo in PhotoPrism or Immich.
+- PhotoPrism checks fewer photos when verifying who appears alongside selected people.
+- Framewrk checks signed-in Apple Shared Album counts each run and refreshes change tags in the background. A swap that keeps the same count may appear on the next sync. Album exclusions still require fresh verification.
+- Nixplay verifies removals in batches and reuses upload connections.
+
+### Container privacy and installation
+
+- Container images now include only public project details in their build metadata. Framewrk checks both supported architectures for private metadata and credentials before publishing.
+- Updated the Unraid listing, container descriptions and setup guides to list all three supported photo sources, including Apple iCloud Photos.
+
 ## 2.0.1
 
 - Fixed HEIC and HEIF photo conversion from Immich to Aura and Nixplay. Framewrk now loads the decoder at startup, so you can sync these photos without configuring Apple Photos or customizing the Docker image.

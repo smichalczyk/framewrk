@@ -12,9 +12,7 @@ A proof of concept helps but isn't required.
 
 ## What is in scope
 
-Framewrk holds the credentials for your PhotoPrism, Aura and Nixplay accounts,
-and its console is often the only thing between a home network and those
-accounts. Anything that undermines that is worth reporting:
+Depending on which services you connect, Framewrk stores Apple iCloud Photos session files, Immich API keys and credentials for PhotoPrism, Aura and Nixplay. Anything that undermines that is worth reporting:
 
 - Signing in, sessions, CSRF, or the sign-in throttle
 - Getting at stored service credentials without authenticating
@@ -29,8 +27,8 @@ accounts. Anything that undermines that is worth reporting:
   ciphertext. Keep `/data` as private as the rest of your application data.
 - Findings that need an attacker to already have the admin password, or shell
   on the host.
-- Anything about Aura's, Nixplay's or PhotoPrism's own services. Report those
-  to them — Framewrk is an unaffiliated client.
+- Issues in Apple, Aura, Nixplay, Immich or PhotoPrism services. Report those
+  directly to the affected provider.
 
 ## Versions
 
