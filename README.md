@@ -5,7 +5,7 @@
 <h1 align="center">Framewrk</h1>
 
 <p align="center">
-  Sync photos from Apple iCloud Photos, PhotoPrism and Immich to Aura and Nixplay frames.<br>
+  Sync photos from Apple iCloud Photos, PhotoPrism and Immich to Aura, Nixplay and Skylight frames.<br>
   <a href="https://hangframewrk.io/">Website</a> ·
   <a href="https://hangframewrk.io/install.html">Install guides</a> ·
   <a href="https://github.com/smichalczyk/framewrk/discussions">Discussions</a>
@@ -14,12 +14,19 @@
 ---
 
 Framewrk checks your selected libraries, picks the photos that match your rules, and pushes
-them to Aura and Nixplay frames at the right size and shape for each one. It
+them to Aura, Nixplay and Skylight frames at the right size and shape for each one. It
 removes previously synced photos that no longer match a frame’s Collections. Direct sends stay.
 
 It runs as one small container with a web console for setup, monitoring and logs.
 
 ---
+
+## What’s new in 2.2
+
+Send Collections and iPhone or iPad photos to Skylight frames. Preload a gift
+before activation and review missing photos with optional inventory checks.
+
+[Set up Skylight](#skylight-photo-frames) · [Read the 2.2.0 release notes](CHANGELOG.md#220)
 
 ## What’s new in 2.1
 
@@ -46,8 +53,7 @@ update to review converted Collections and preview removals before resuming sync
 ## Send directly from iPhone or iPad
 
 [Join the iPhone & iPad public beta on TestFlight](https://testflight.apple.com/join/HZ7kN8k9).
-Requires iOS/iPadOS 18+, your own Framewrk server over HTTPS, and an Aura or
-Nixplay account with a configured destination. Server 1.3.3 or later is recommended.
+Requires iOS/iPadOS 18+, your own Framewrk server over HTTPS, and an Aura, Nixplay or Skylight account with a configured destination. Server 1.3.3 or later is recommended. Skylight requires Framewrk 2.2 or later.
 Direct sends work without a connected photo library.
 
 Send feedback through TestFlight's **Send Beta Feedback** option. Include the app
@@ -56,7 +62,7 @@ sharing issues, include the photo count and the results in Recent and Direct sen
 Review attachments for private photos or credentials before sending.
 [Setup and feedback guide](https://hangframewrk.io/install.html#send-directly-from-iphone-or-ipad).
 
-Connect Aura or Nixplay and configure a frame in the console, then connect the app to
+Connect Aura, Nixplay or Skylight and configure a frame in the console, then connect the app to
 your HTTPS server address using your console password. The app stores a
 revocable device token in Keychain.
 
@@ -106,7 +112,7 @@ Then, in the console:
    before assigning stars. Framewrk converts HEIC and HEIF photos from Immich
    to JPEG for delivery and skips videos in mixed albums.
 2. **Collections**. Create a Collection and add one or more Sets to it.
-3. **Frames**. Open **Accounts** to connect Aura or Nixplay. Return to Frames and add a destination, select its model or image size and shape, then choose its Collections.
+3. **Frames**. Open **Accounts** to connect Aura, Nixplay or Skylight. Return to Frames and add a destination, select its model or image size and shape, then choose its Collections.
 4. **The Wall**. Press *Sync now* or wait for the schedule.
 
 ### Collections
@@ -258,6 +264,17 @@ selection share a default Collection. Frame-specific selections and direct
 Apple rules become named Collections. Frames without an eligible configured
 source are paused until assigned. Existing deliveries and history are preserved.
 
+### Skylight photo frames
+
+1. Open **Frames → Accounts → Skylight**. Sign in with the gallery owner's account and enter the verification code if prompted. Framewrk renews the saved session automatically. If renewal fails, reconnect the same account.
+2. Under **Frames → Add a frame → Skylight**, choose a photo frame or unactivated gift and assign Collections. Calendars are unsupported.
+3. Choose a model or enter the screen dimensions. If the size is unknown, Framewrk uses Fit with a 1920-pixel long edge. Fit keeps the whole photo. Fill crops it to the screen.
+4. Check the gallery in the Skylight app. Gift photos may wait for activation. A receipt confirms that Skylight accepted the photo. The website can show square thumbnails even when the full photo keeps its original shape.
+
+Open **Skylight inventory** in the frame menu to run a manual check or turn on daily checks. Daily checks are off by default. Framewrk holds missing library photos for review under **Photos → Removed or hidden**. It cannot tell who removed a photo. Direct sends stay outside inventory checks and Collection cleanup.
+
+Keep all of `/data` private and back it up together. Framewrk needs `/data/skylight.key` to decrypt the saved Skylight session.
+
 ### Photos removed or hidden in Aura
 
 Open **Frames → Actions → Aura inventory** to check a frame or override the
@@ -379,7 +396,7 @@ confirming library sync. If you restore only the database, reconnect Apple Photo
 | Screen | What it is for |
 |---|---|
 | **The wall** | Every frame with its latest delivery, a 30-day activity chart, and recent runs. Sync now and stop live here. |
-| **Frames** | Connect Aura and Nixplay under **Accounts**. Add, pause, configure and remove them across both services. |
+| **Frames** | Connect Aura, Nixplay and Skylight under **Accounts**. Add, pause, configure and remove them across all three services. |
 | **Photos** | Browse current library photos, trace delivery history and filter by destination. |
 | **Collections** | Combine Sets from one or more libraries and preview matches. |
 | **Sources** | PhotoPrism, Immich and Apple Photos connections and Apple session health. |
@@ -466,7 +483,7 @@ using.
 ### Display names and gifts
 
 Open **Frames → Edit** to give a frame a display name in Framewrk, including
-the iOS app and share extension. Clear it to use the Aura or Nixplay name again.
+the iOS app and share extension. Clear it to use the Aura, Nixplay or Skylight name again.
 Unclaimed Aura gifts show the recipient when available. Slideshow gifts are labeled
 separately. **Check accounts** suspends missing Aura frames until the same ID
 returns. Forgetting a missing frame deletes its local settings and history.
@@ -613,7 +630,7 @@ the outside.
 ## How it works
 
 ```
-PhotoPrism / Immich / Apple ──▶ scheduler ──▶ worker ──▶ Aura / Nixplay
+PhotoPrism / Immich / Apple ──▶ scheduler ──▶ worker ──▶ Aura / Nixplay / Skylight
                             │            │
                             └── SQLite ──┘   settings · frames · what was sent · runs · logs
 ```
@@ -623,7 +640,7 @@ worker so two syncs can never overlap, a log writer that batches to SQLite, and
 the web server. The database and optional Apple session files live in `/data`.
 
 Photos are matched on their source-specific ID, and destinations are tracked by
-the vendor's own ID, so renaming a frame or an album in the Aura or Nixplay app
+the vendor's own ID, so renaming a frame or an album in the Aura, Nixplay or Skylight app
 is safe — Framewrk just adopts the new name.
 
 ## Notes
@@ -637,7 +654,7 @@ is safe — Framewrk just adopts the new name.
   restricted to its owner. Encrypting them would not help: the container has to
   be able to read them to log in, so the key would sit next to the ciphertext.
   Keep `/data` as private as the rest of your appdata.
-- The Aura and Nixplay integrations use private app APIs, which they can change
+- The Aura, Nixplay and Skylight integrations use private app APIs, which they can change
   without warning.
 
 ## Support
@@ -655,7 +672,7 @@ source: no resale, no redistribution, no modified copies passed on. See
 
 This repository holds the documentation. The source is not public.
 
-Framewrk is not affiliated with, endorsed by, or connected to Aura, Nixplay,
+Framewrk is not affiliated with, endorsed by, or connected to Aura, Nixplay, Skylight,
 PhotoPrism, Immich or Apple.
 
 ## Proxmox LXC preview

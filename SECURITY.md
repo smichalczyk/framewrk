@@ -12,7 +12,7 @@ A proof of concept helps but isn't required.
 
 ## What is in scope
 
-Depending on which services you connect, Framewrk stores Apple iCloud Photos session files, Immich API keys and credentials for PhotoPrism, Aura and Nixplay. Anything that undermines that is worth reporting:
+Depending on which services you connect, Framewrk stores Apple iCloud Photos session files, Immich API keys and credentials for PhotoPrism, Aura, Nixplay and Skylight. Framewrk encrypts the Skylight session with a key stored in `/data/skylight.key`. Protect the entire directory and its backups. Anything that undermines that is worth reporting:
 
 - Signing in, sessions, CSRF, or the sign-in throttle
 - Getting at stored service credentials without authenticating
@@ -27,7 +27,7 @@ Depending on which services you connect, Framewrk stores Apple iCloud Photos ses
   ciphertext. Keep `/data` as private as the rest of your application data.
 - Findings that need an attacker to already have the admin password, or shell
   on the host.
-- Issues in Apple, Aura, Nixplay, Immich or PhotoPrism services. Report those
+- Issues in Apple, Aura, Nixplay, Skylight, Immich or PhotoPrism services. Report those
   directly to the affected provider.
 
 ## Versions

@@ -1,5 +1,17 @@
 # Changelog
 
+## 2.2.0
+
+### Skylight photo frames
+
+- Connect Skylight under **Frames → Accounts**. Send Collections to photo frames or preload a gift before activation. Skylight Calendars are unsupported.
+- Send photos directly from an iPhone or iPad using the Framewrk app or the share sheet. No photo library connection is required for direct sends.
+- Choose Fit or Fill and a model or custom resolution. When the screen size is unknown, Framewrk defaults to Fit with a 1920-pixel long edge.
+- When several Skylight frames need the same JPEG during a Collection sync, Framewrk uploads it once and tracks delivery separately for each gallery.
+- Run **Skylight inventory** manually or enable daily checks per frame. Review missing library photos in **Photos → Removed or hidden**. Daily checks are off by default.
+
+Back up the entire `/data` directory before upgrading. After connecting Skylight, include `skylight.key` in every backup so Framewrk can read the saved session.
+
 ## 2.1.0
 
 ### Collections and People Groups
