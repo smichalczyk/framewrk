@@ -15,11 +15,19 @@
 
 Framewrk checks your selected libraries, picks the photos that match your rules, and pushes
 them to Aura, Nixplay and Skylight frames at the right size and shape for each one. It
-removes previously synced photos that no longer match a frame’s Collections. Direct sends stay.
+removes previously synced photos that no longer match a frame’s Collections. Changing Collections leaves direct sends in place.
 
 It runs as one small container with a web console for setup, monitoring and logs.
 
 ---
+
+## What’s new in 2.3
+
+Select one or more library photos or direct sends and block them on specific
+frames or everywhere. Browse Photos, Direct sends and full Set previews
+without changing pages.
+
+[Manage blocked photos](#blocking-photos) · [Read the 2.3.0 release notes](CHANGELOG.md#230)
 
 ## What’s new in 2.2
 
@@ -74,8 +82,8 @@ Nixplay sends use configured albums and disclose other frames playing them.
 Frame orientation rules apply. Direct photos stay on the frames independently
 of library selection. The console’s
 **Direct sends** page shows delivery history and orientation skips, and **Settings → Connected devices** revokes
-a device. Full images are retained for retries for up to 7 days; previews last
-90 days. Allow at least 17 MiB request bodies through your HTTPS reverse proxy.
+a device. Framewrk keeps full images for retries for up to 7 days.
+Direct-send previews stay with the delivery history. Allow at least 17 MiB request bodies through your HTTPS reverse proxy.
 
 
 ## Getting started
@@ -264,6 +272,61 @@ selection share a default Collection. Frame-specific selections and direct
 Apple rules become named Collections. Frames without an eligible configured
 source are paused until assigned. Existing deliveries and history are preserved.
 
+### Direct sends
+
+Browse one card per file, with repeat sends grouped in its details. Sort by
+date received or filename. Search by filename or filter by frame, date or
+delivery status. **Needs attention** shows failed and unconfirmed deliveries.
+The frame count shows successful deliveries. Open a photo to see skipped
+destinations, check each attempt and retry when available.
+
+Select photos to block them on specific frames or everywhere. **Blocked**
+shows the scope and pending removals. Select photos there to unblock them.
+**Select all loaded** selects every card loaded so far. Scrolling loads more
+cards without adding them to the selection.
+
+### Direct sends in Photos
+
+**Current** and **History** include successfully delivered app photos marked **Direct send**.
+Use the source filter to show only direct sends or filter by frame. A direct send to
+multiple frames appears once with each destination in its details. The Direct sends
+page still shows queued, failed and skipped attempts. Blocking a library photo leaves
+a separate direct send of that photo alone. Direct-send previews stay with
+their history. Previously expired previews remain unavailable.
+
+### Blocking photos
+
+In **Photos** or **Direct sends**, hover over a thumbnail and click the circle in its lower right
+corner. Touchscreens show the circle automatically. Pick more photos, then
+choose **Block** or **Unblock** in the floating bar. Use **Select all loaded**
+to include every photo currently loaded. Press Escape or choose × to clear.
+Scrolling loads more results in groups of 48. New results stay unselected.
+**Load more** also works with a keyboard. Changing tabs, filters or sorting clears
+the selection. You can also open a single photo and choose **Block photo**.
+
+Choose **Selected frames** or **All frames** and check the affected destinations
+before confirming. Filtering to one frame preselects it. Every screen playing a
+shared Nixplay album sees changes to that album. An all-frames block covers
+future frames and replaces individual blocks for that photo.
+
+Blocks take effect immediately. The next full sync removes managed copies
+across frames. Check **Sync now** before confirming to start a full sync
+after saving. Paused frames wait until they resume. Check **Photos → Blocked**
+for pending removals and retries. **History** records completed removals. A
+library thumbnail can expire while its block remains active.
+
+Open a blocked photo to change its scope, or select several to unblock together.
+Removing a global block clears it everywhere. Photos can qualify on the next
+sync if they still match. Inventory holds, exclusions and retention still apply.
+
+Library blocks follow a photo’s ID across Collections. Originals and copies in
+other libraries stay untouched. Set previews show delivery blocks separately.
+
+Blocking a **Direct send** removes its managed copy and skips repeat sends of
+the exact file to those frames. A different export can still be sent. Unblocking
+lets you share the file again. Framewrk does not resend it automatically.
+Select both copies if you want to block a library photo and a direct send.
+
 ### Skylight photo frames
 
 1. Open **Frames → Accounts → Skylight**. Sign in with the gallery owner's account and enter the verification code if prompted. Framewrk renews the saved session automatically. If renewal fails, reconnect the same account.
@@ -397,7 +460,7 @@ confirming library sync. If you restore only the database, reconnect Apple Photo
 |---|---|
 | **The wall** | Every frame with its latest delivery, a 30-day activity chart, and recent runs. Sync now and stop live here. |
 | **Frames** | Connect Aura, Nixplay and Skylight under **Accounts**. Add, pause, configure and remove them across all three services. |
-| **Photos** | Browse current library photos, trace delivery history and filter by destination. |
+| **Photos** | Browse library photos and direct sends, filter by destination and manage blocks. |
 | **Collections** | Combine Sets from one or more libraries and preview matches. |
 | **Sources** | PhotoPrism, Immich and Apple Photos connections and Apple session health. |
 | **Logs** | Everything Framewrk has done, kept across restarts. Filter by level, search, follow live, download. |
@@ -405,10 +468,10 @@ confirming library sync. If you restore only the database, reconnect Apple Photo
 
 ### Photos and delivery history
 
-Select a frame on **The Wall** or choose **View synced photos** in Frames.
-**Current** shows tracked library deliveries. A Nixplay destination is an
+Select a frame on **The Wall** or choose **View photos** in Frames.
+**Current** shows tracked library deliveries and successful direct sends. A Nixplay destination is an
 album, which can play on several screens. Framewrk cannot verify what a
-vendor is displaying. Direct sends have their own history.
+vendor is displaying. The Direct sends page also shows unsuccessful attempts.
 
 In **Photo details**, click the filename to open the original library in a
 new tab. Immich opens the asset viewer. PhotoPrism shows the exact photo by
@@ -417,7 +480,7 @@ your browser if prompted. Apple Photos filenames remain plain text.
 
 **History** includes current and past deliveries. The upgrade imports existing
 records. Earlier removals cannot be recovered. When filtering by one frame, each thumbnail shows that destination,
-Collection and Set. Open the photo for all
+and, for library photos, the Collection and Set. Open the photo for all
 destinations, delivery times, matching Sets grouped by Collection and removal
 reasons. Each successful sync refreshes the matching Collections and Sets
 for each frame, even when nothing needs uploading. Existing photos keep their
@@ -434,7 +497,7 @@ recent successful previews and excludes pauses for sync. Failed previews retry
 automatically. The banner disappears when all previews are ready.
 Back up the directory with the database to preserve historical images.
 
-**Settings → Photo previews** controls how long previews remain available
+**Settings → Photo previews** controls how long library previews remain available
 after the last tracked delivery ends. The default is 90 days. Zero expires
 them immediately. Background maintenance removes expired files. Delivery
 records and filenames remain searchable indefinitely.

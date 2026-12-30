@@ -1,5 +1,30 @@
 # Changelog
 
+## 2.3.0
+
+### Photo blocking
+
+- Select library photos and direct sends together in Photos and block delivery on specific frames or all current and future frames.
+- Block a library photo across Collections without changing the original. Block a direct send separately to skip repeat sends of the same file. Unblocking allows a new send without resending automatically.
+- An all-frames block replaces individual blocks. Lifting it clears the block everywhere. For Nixplay, removing a photo from a shared album affects every screen playing it.
+- Review the affected destinations and managed copies before confirming. The next sync removes blocked copies across frames. Choose **Sync now** to start a full sync when you confirm. Paused frames wait until they resume.
+- Review removal status, edit a block or unblock multiple photos under **Photos → Blocked**. Set previews show delivery blocks separately from filter matches.
+
+### Photo galleries
+
+- Browse **Direct sends** by date or filename, filter by frame or status, and block multiple photos at once. The frame count shows successful deliveries. Open a photo for skipped destinations, delivery attempts and retries.
+- Find delivered app photos in **Photos → Current** and **History** with a Direct send badge and source filter.
+- Keep direct-send previews with delivery history beyond 90 days. Previously expired previews remain unavailable.
+- Scroll continuously through Photos and full Set previews, with a keyboard-accessible **Load more** button. **Select all loaded** leaves newly loaded photos unselected.
+
+### Skylight
+
+- Recheck the gallery when Skylight takes time to show a removal. This reduces stale entries in **Photos → Current** without repeating the delete request.
+
+### Upgrading
+
+Back up the complete `/data` directory before upgrading. This version adds a database migration for blocks and removal retries.
+
 ## 2.2.0
 
 ### Skylight photo frames
